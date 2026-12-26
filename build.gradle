@@ -1,1 +1,26 @@
-plugins { id 'com.android.application' version '8.5.2' apply false }
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.deathsage.savethedeathsage'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.deathsage.savethedeathsage'
+        minSdk 24
+        targetSdk 34
+        versionCode 4
+        versionName '4.0'
+    }
+    // One fixed key for every build, so a newer APK installs straight over an older one (no uninstall needed).
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+            storeType 'pkcs12'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
