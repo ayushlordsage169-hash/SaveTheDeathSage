@@ -7,6 +7,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Put files in the right folders
+        run: |
+          set -e
+          M=app/src/main
+          mkdir -p $M/assets $M/java/com/deathsage/savethedeathsage $M/res/values $M/res/mipmap-anydpi-v26 $M/res/mipmap-xxxhdpi
+          cp index.html $M/assets/index.html
+          cp AndroidManifest.xml $M/AndroidManifest.xml
+          cp MainActivity.java $M/java/com/deathsage/savethedeathsage/MainActivity.java
+          cp colors.xml styles.xml $M/res/values/
+          cp ic_launcher.xml ic_launcher_round.xml $M/res/mipmap-anydpi-v26/
+          cp ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png $M/res/mipmap-xxxhdpi/
+          cp debug.keystore app/debug.keystore
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.deathsage.savethedeathsage'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.deathsage.savethedeathsage'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 4
+                  versionName '4.0'
+              }
+              signingConfigs {
+                  debug {
+                      storeFile file('debug.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                      storeType 'pkcs12'
+                  }
+              }
+              buildTypes {
+                  debug { signingConfig signingConfigs.debug }
+              }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          EOF
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - name: Accept Android licenses
